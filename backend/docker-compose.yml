@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  # Message Broker & Status Cache
+  redis:
+    image: redis:7-alpine
+    container_name: infernoserve-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - infernoserve_net
+    restart: always
+
+  # FastAPI Gateway Service
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: infernoserve-api
+    ports:
+      - "8000:8000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - infernoserve_net
+    restart: always
+
+  # DistilBERT ML Worker Service
+  ml-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: infernoserve-worker
+    command: ["python", "app/worker.py"]
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - infernoserve_net
+    restart: always
+
+networks:
+  infernoserve_net:
+    driver: bridge
+
+volumes:
+  redis_data:

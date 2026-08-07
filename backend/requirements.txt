@@ -1,0 +1,7 @@
+fastapi>=0.110.0
+uvicorn>=0.28.0
+redis>=5.0.3
+pydantic>=2.6.4
+transformers>=4.38.0
+# CPU version of PyTorch is much smaller and perfect for typical server CPU hosting
+torch --index-url https://download.pytorch.org/whl/cpu
